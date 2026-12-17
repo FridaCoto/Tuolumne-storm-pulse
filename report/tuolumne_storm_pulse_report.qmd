@@ -1,0 +1,248 @@
+---
+title: "Storm Pulse Through the Tuolumne River Watershed"
+subtitle: "GEOG 576 | Department of Geography | San Diego State University"
+author: "Frida Contreras"
+date: "December 17, 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+---
+
+## Introduction
+
+Storm events create a time-dependent response across a watershed. Precipitation begins in headwater areas, becomes effective rainfall after accounting for runoff, and then moves through the stream network toward the watershed outlet.
+
+The purpose of this project is to create a reproducible one-dimensional visualization of a storm pulse moving through a synthetic stream network. The analysis combines precipitation, observed discharge, stream-reach characteristics, Strahler stream order, slope, and a length-based travel-time model.
+
+The final visualization synchronizes the modeled network response with hourly precipitation bars and the observed discharge hydrograph at the watershed outlet.
+
+## Project objective
+
+This project analyzes a complete precipitation event in the Tuolumne River watershed and visualizes how the storm pulse moves through a synthetic stream network.
+
+The analysis objectives are to:
+
+- prepare and characterize the synthetic stream network;
+- calculate effective precipitation;
+- calculate reach-level travel times;
+- route cumulative travel time through the network;
+- compare the modeled network response with observed precipitation and discharge;
+- create a reproducible final animation and report.
+
+## Study area
+
+The study area is the Tuolumne River watershed delineated to USGS Gage 11274790. The watershed contains a DEM-derived synthetic stream network with 11,455 reaches.
+
+The stream network is stored in NAD83 / UTM Zone 11N (EPSG:26911). This projected coordinate system uses meters, allowing reach length, slope, and travel-time calculations to be performed consistently.
+
+The watershed pour point represents the outlet location associated with the USGS gage.
+
+## Data sources
+
+The analysis used the following data sources:
+
+- A DEM-derived synthetic stream network prepared in ArcGIS Pro.
+- Reach length, endpoint elevation, slope, and Strahler stream-order attributes from the synthetic network.
+- Hourly precipitation from the `[O22] Columbia ASOS` station.
+- Observed discharge from USGS Gage 11274790.
+- The gage-delineated watershed boundary and outlet pour point.
+
+The precipitation data were used to identify the selected storm event and calculate effective precipitation. The observed discharge data were used to create the hydrograph shown beside the animation. The synthetic stream network was used to calculate reach-level and cumulative travel times.
+
+## Precipitation event
+
+The selected precipitation event began on October 30, 2016 at 11:00 UTC. The selected first storm pulse continued for approximately 44 hours.
+
+A later precipitation pulse was excluded so that the analysis focused on one complete event rather than combining two separate storm pulses.
+
+The selected event produced approximately 39.6 mm of observed precipitation. A basin-wide runoff coefficient of 0.042 was used to calculate effective precipitation.
+
+Effective precipitation was calculated using:
+
+\[
+P_e = P \times C
+\]
+
+where:
+
+- \(P_e\) is effective precipitation;
+- \(P\) is observed precipitation;
+- \(C\) is the runoff coefficient.
+
+The resulting effective precipitation was used as the forcing input for the routing model.
+
+## Stream-network preparation
+
+The synthetic stream network was prepared in ArcGIS Pro and exported for analysis in R.
+
+Each reach was characterized using:
+
+- reach length;
+- upstream and downstream elevation;
+- slope;
+- adjusted travel-time slope;
+- Strahler stream order.
+
+The network contains 11,455 reaches. All reaches had valid cumulative travel times after the network-routing procedure was completed.
+
+The final visualization uses line width to represent Strahler stream order. Lower-order tributaries are thinner, while higher-order downstream channels are thicker.
+
+## Travel-time model
+
+Travel time for each reach was estimated using reach length and modeled velocity:
+
+\[
+t_i = \frac{L_i}{v_i}
+\]
+
+where:
+
+- \(t_i\) is the travel time for reach \(i\);
+- \(L_i\) is reach length;
+- \(v_i\) is estimated flow velocity.
+
+Velocity was scaled using reach slope. Very low slopes were assigned a minimum slope threshold to prevent unrealistically large travel times.
+
+Cumulative travel time was then calculated through the stream network from each reach toward the watershed outlet.
+
+The network travel-time results were:
+
+- total reaches: 11,455;
+- unreached reaches: 0;
+- median cumulative travel time: approximately 20.7 hours;
+- maximum cumulative travel time: approximately 37.7 hours.
+
+## Storm-pulse visualization
+
+The final animation represents the modeled storm response through time.
+
+The map uses the following visual elements:
+
+- gray reaches represent inactive portions of the network;
+- light-blue reaches represent the modeled effective-precipitation pulse;
+- dark-blue reaches represent the delayed routing response through higher-order channels;
+- line width represents Strahler stream order;
+- the red point represents the watershed pour point and gage location.
+
+The animation is synchronized with:
+
+- hourly observed precipitation bars;
+- hourly effective precipitation bars;
+- the observed USGS discharge hydrograph;
+- the modeled network response.
+
+The final animation displays the first 52 hours. This period includes the complete modeled routing pulse through the watershed and the extended observed discharge recession.
+
+The dark-blue routing pulse is a modeled visualization proxy. It does not represent direct discharge measurements at every individual reach. Observed discharge is available at the USGS gage and is shown in the hydrograph panel.
+
+## Results
+
+The modeled precipitation pulse first activates headwater reaches and then progresses toward larger downstream channels.
+
+As travel time accumulates through the network, the routing response becomes concentrated in higher-order channels and progresses toward the watershed pour point.
+
+The observed discharge hydrograph rises after the main precipitation pulse and then begins to recede. The discharge data were extended through approximately hour 52 using the original 15-minute USGS observations aggregated to hourly values.
+
+The final animation therefore shows the modeled routing response and observed discharge hydrograph over a common 0–52-hour display window.
+
+## Assumptions
+
+This analysis uses the following assumptions:
+
+- runoff is represented using one basin-wide runoff coefficient;
+- the runoff coefficient is constant throughout the event;
+- flow velocity is estimated from reach slope;
+- travel time is based on reach length and modeled velocity;
+- precipitation is represented as hourly forcing;
+- the stream network is treated as a one-dimensional routing system;
+- the first storm pulse is analyzed separately from the later precipitation pulse;
+- the modeled routing response is used as a visualization of storm-pulse movement.
+
+## Limitations
+
+The model has several limitations:
+
+- it does not simulate spatially varying runoff coefficients;
+- it does not include channel storage, floodplain storage, or backwater effects;
+- it does not simulate flow attenuation or dispersion;
+- velocity is not calibrated using measurements from every reach;
+- the synthetic stream network is derived from DEM data and may differ from mapped channels;
+- the modeled discharge-routing pulse is not a direct measurement of discharge at every reach;
+- the selected event excludes a later precipitation pulse;
+- the observed discharge record contains limited observations at the end of the extended hydrograph.
+
+These limitations mean that the results should be interpreted as an illustrative and reproducible routing model rather than a calibrated hydrologic forecast.
+
+## Reproducibility
+
+The project is organized as a sequence of numbered R scripts. Each script performs a specific processing or visualization task:
+
+### `03_prepare_network.R`
+
+Prepares the synthetic stream network, calculates reach-level attributes, checks endpoint elevations, calculates slope, and exports the watershed stream network for analysis.
+
+### `04_effective_precipitation.R`
+
+Reads the selected precipitation and discharge event, calculates the basin-wide runoff coefficient, and calculates hourly effective precipitation.
+
+### `05_calculate_travel_time.R`
+
+Calculates reach-level travel time using reach length, slope, and estimated flow velocity.
+
+### `06_cumulative_travel_time.R`
+
+Routes cumulative travel time through the stream network toward the watershed outlet and checks that all reaches are connected to the outlet.
+
+### `07_route_storm_response.R`
+
+Combines the cumulative travel-time results with the storm forcing data to calculate the modeled timing of the storm response through the network.
+
+### `08_create_animation_frames.R`
+
+Creates time-specific network frames showing which reaches are active as the modeled storm pulse moves through the watershed.
+
+### `09_visualization_preview.R`
+
+Creates the static visualization containing the watershed map, precipitation panel, observed discharge hydrograph, pour point, labels, and explanatory caption.
+
+### `10_map_animation_prototype.R`
+
+Creates an initial map-only animation used to test frame timing, map rendering, and animation performance.
+
+### `11_final_two_pulse_animation.R`
+
+Creates the final map animation showing the effective-precipitation pulse and delayed discharge-routing response. It also applies the Strahler-order line-width styling.
+
+### `12_final_composite_animation.R`
+
+Combines the animated watershed map with hourly precipitation bars and the observed discharge hydrograph to create the final synchronized composite animation.
+
+All scripts use relative file paths from the project root. Intermediate CSV, GeoPackage, figure, and animation files are saved in the `data`, `figures`, and `outputs` folders.
+
+The final animation was created from the processed network and forcing tables rather than manually edited frames. This allows the visualization to be regenerated if the event window, travel-time assumptions, or display settings are changed.
+
+The project can be reproduced by setting the working directory to the project root and running the numbered scripts in sequence.
+
+## Final visualization
+
+![Final Tuolumne River storm-pulse visualization](tuolumne_static_preview.png)
+
+The final composite animation is available here:
+
+[Download the final composite animation](tuolumne_final_composite_animation.gif)
+
+## References
+
+Esri. *ArcGIS Pro Documentation*. Stream-network preparation, spatial analysis, and geodatabase processing.
+
+Iowa State University Mesonet. *California ASOS Hourly Weather Observations*. `[O22] Columbia` station.
+
+R Core Team. *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing.
+
+Pebesma, E. 2018. “Simple Features for R: Standardized Support for Spatial Vector Data.” *The R Journal*.
+
+U.S. Geological Survey. *National Water Information System*. USGS Gage 11274790.
+
+
